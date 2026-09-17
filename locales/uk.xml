@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<strings>
+    <string key="lang_prompt">оберіть мову:</string>
+    <string key="lang_set">мову змінено на {lang}</string>
+
+    <string key="welcome_title">шакалізатор v2.0 by d7tun6</string>
+    <string key="welcome_desc">надішліть мені фото, відео, аудіо, голосове повідомлення або кружок - я погіршу якість на ваш смак.</string>
+    <string key="welcome_after">після отримання файлу доступні:</string>
+    <string key="welcome_levels">• рівні 1-10 і "ще більше" (будь-яке число)</string>
+    <string key="welcome_bass">🎚 бас буст (крім фото)</string>
+    <string key="welcome_dist">🎛 дисторшн (звук + насиченість, на фото - лише насиченість)</string>
+    <string key="welcome_pix">🟦 пікселізація (фото/відео)</string>
+    <string key="welcome_custom">⚙ custom - точні параметри</string>
+    <string key="welcome_support">підтримка/пропозиції: t.me/d7tun6</string>
+    <string key="welcome_vpn">⚠️ бот запущений через vpn в росії і може працювати нестабільно. якщо бот ввімкнений - скоріше за все я вже працюю над проблемою. писати про це не потрібно.</string>
+
+    <string key="on">увімк</string>
+    <string key="off">вимк</string>
+
+    <string key="vpn_status_on">увімк ✓</string>
+    <string key="vpn_status_off">вимк ✗</string>
+
+    <string key="settings_title">⚙️ налаштування</string>
+    <string key="settings_lang">🌐 мова: {lang}</string>
+    <string key="settings_vpn_on">попередження vpn: увімк</string>
+    <string key="settings_vpn_off">попередження vpn: вимк</string>
+    <string key="btn_settings_change_lang">🌐 змінити мову</string>
+    <string key="btn_settings_toggle_vpn">⚠️ vpn: {status}</string>
+
+    <string key="processing">⏳ обробка...</string>
+    <string key="caption">рівень {level} 🔊</string>
+
+    <string key="error_file_too_big">файл занадто великий: {size}мб (макс {limit}мб)</string>
+    <string key="error_download_failed">не вдалося завантажити файл</string>
+    <string key="error_download_failed_reason">не вдалося завантажити файл
+причина: {reason}</string>
+    <string key="error_file_not_found">файл не знайдено</string>
+    <string key="error_processing">помилка при обробці</string>
+    <string key="error_processing_reason">помилка при обробці
+причина: {reason}</string>
+    <string key="error_output_too_big">результат занадто великий: {size}мб (макс {limit}мб)</string>
+    <string key="error_parse">помилка: {error}\n{prompt}</string>
+    <string key="custom_level_prompt">введіть рівень (число):</string>
+    <string key="custom_level_error">введіть число!</string>
+    <string key="custom_title">кастом налаштування</string>
+    <string key="custom_skip">надішліть - щоб пропустити</string>
+    <string key="prompt_bass">увімкнути бас буст? (так/ні)</string>
+    <string key="prompt_bass_deg">сила баса (наприклад 1.5):</string>
+    <string key="prompt_pix_deg">ступінь пікселя (наприклад 8):</string>
+    <string key="prompt_dist_scope">область дисторшна (audio/video/both):</string>
+    <string key="prompt_dist_audio">сила дисторшна аудіо (наприклад 1.0):</string>
+    <string key="prompt_dist_video">сила дисторшна відео (наприклад 1.0):</string>
+    <string key="cfg_hifi">🎚 hi-fi: {mode}</string>
+    <string key="cfg_hifi_params">γ {gamma} · конт {contrast} · насс {saturation} · різк {sharpness} · шум {denoise}</string>
+    <string key="hifi_mode_auto">авто</string>
+    <string key="hifi_mode_manual">ручний</string>
+    <string key="hifi_mode_off">вимк</string>
+    <string key="hifi_param_gamma">гама</string>
+    <string key="hifi_param_contrast">контраст</string>
+    <string key="hifi_param_saturation">насиченість</string>
+    <string key="hifi_param_sharpness">різкість</string>
+    <string key="hifi_param_denoise">шумозаглушення</string>
+    <string key="hifi_param_value">{param} {value}</string>
+    <string key="btn_hifi">🎚 hi-fi</string>
+    <string key="btn_settings_hifi">🎚 hi-fi за замовчуванням</string>
+    <string key="btn_back">← назад</string>
+    <string key="settings_hifi_title">🎚 налаштування hi-fi</string>
+    <string key="settings_hifi_hint">регулюй параметри кнопками +/-</string>
+    <string key="prompt_hifi_gamma">гама (0.5-2.0):</string>
+    <string key="prompt_hifi_contrast">контраст (0.5-2.0):</string>
+    <string key="prompt_hifi_saturation">насиченість (0.5-2.5):</string>
+    <string key="prompt_hifi_sharpness">різкість (0.0-2.0):</string>
+    <string key="prompt_hifi_denoise">шумозаглушення (0.0-6.0):</string>
+</strings>

@@ -1,0 +1,90 @@
+# ============================================================
+# SECRETS — never commit these
+# ============================================================
+
+# environment / config files that may hold real values
+.env
+.env.*
+!.env.example
+config.env
+production.env
+
+# all key/cert/credential material (just in case)
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.cer
+*.crt
+*.der
+*.asc
+*.gpg
+*.age
+id_rsa
+id_ed25519
+credentials.json
+service_account.json
+secrets/*
+secret*
+
+# token-like files
+*.token
+*.tokens
+
+# ============================================================
+# GARBAGE / session junk
+# ============================================================
+
+# opencode / agent session transcripts (contains local file paths etc.)
+ses
+
+# ============================================================
+# PYTHON
+# ============================================================
+
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+.python-version
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ============================================================
+# RUNTIME DATA (never commit)
+# ============================================================
+
+data/
+tmp/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.log
+logs/
+nohup.out
+
+# ============================================================
+# EDITORS / OS
+# ============================================================
+
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db

@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<strings>
+    <string key="lang_prompt">choose language:</string>
+    <string key="lang_set">language set to {lang}</string>
+
+    <string key="welcome_title">shakalizator v2.0 by d7tun6</string>
+    <string key="welcome_desc">send me a photo, video, audio, voice message or round video - i will ruin the quality to your taste.</string>
+    <string key="welcome_after">after receiving the file, available:</string>
+    <string key="welcome_levels">• levels 1-10 and "more" (any number)</string>
+    <string key="welcome_bass">🎚 bass boost (except photos)</string>
+    <string key="welcome_dist">🎛 distortion (sound + saturation, on photo - saturation only)</string>
+    <string key="welcome_pix">🟦 pixelation (photo/video)</string>
+    <string key="welcome_custom">⚙ custom - exact parameters</string>
+    <string key="welcome_support">support/suggestions: t.me/d7tun6</string>
+    <string key="welcome_vpn">⚠️ bot launched through vpn in russia and may work unstably. if bot is on - most likely i am already working on the issue. no need to write about it.</string>
+
+    <string key="on">on</string>
+    <string key="off">off</string>
+
+    <string key="vpn_status_on">on ✓</string>
+    <string key="vpn_status_off">off ✗</string>
+
+    <string key="settings_title">⚙️ settings</string>
+    <string key="settings_lang">🌐 language: {lang}</string>
+    <string key="settings_vpn_on">vpn warning: on</string>
+    <string key="settings_vpn_off">vpn warning: off</string>
+    <string key="btn_settings_change_lang">🌐 change language</string>
+    <string key="btn_settings_toggle_vpn">⚠️ vpn: {status}</string>
+
+    <string key="processing">⏳ processing...</string>
+    <string key="caption">level {level} 🔊</string>
+
+    <string key="error_file_too_big">file too big: {size}mb (max {limit}mb)</string>
+    <string key="error_download_failed">failed to download file</string>
+    <string key="error_download_failed_reason">failed to download file
+reason: {reason}</string>
+    <string key="error_file_not_found">file not found</string>
+    <string key="error_processing">processing error</string>
+    <string key="error_processing_reason">processing error
+reason: {reason}</string>
+    <string key="error_output_too_big">output too big: {size}mb (max {limit}mb)</string>
+    <string key="error_parse">error: {error}\n{prompt}</string>
+    <string key="custom_level_prompt">enter level (number):</string>
+    <string key="custom_level_error">enter a number!</string>
+    <string key="custom_title">custom settings</string>
+    <string key="custom_skip">send - to skip</string>
+    <string key="prompt_bass">enable bass boost? (yes/no)</string>
+    <string key="prompt_bass_deg">bass strength (e.g. 1.5):</string>
+    <string key="prompt_pix_deg">pixel degree (e.g. 8):</string>
+    <string key="prompt_dist_scope">distortion scope (audio/video/both):</string>
+    <string key="prompt_dist_audio">audio distortion strength (e.g. 1.0):</string>
+    <string key="prompt_dist_video">video distortion strength (e.g. 1.0):</string>
+    <string key="prompt_vbitrate">video bitrate (e.g. 500k):</string>
+    <string key="prompt_abitrate">audio bitrate (e.g. 128k):</string>
+    <string key="prompt_fps">fps (e.g. 15):</string>
+    <string key="prompt_dist">distortion? (yes/no)</string>
+    <string key="prompt_pix">pixelation? (yes/no)</string>
+
+    <string key="media_photo">🖼 photo</string>
+    <string key="media_video">📥 video</string>
+    <string key="media_video_note">📎 video note</string>
+    <string key="media_audio">📥 audio</string>
+    <string key="media_voice">🎤 voice</string>
+
+    <string key="cfg_level">shakalization level: {level}</string>
+    <string key="cfg_bass">🎚 bass boost x{deg} ✓</string>
+    <string key="cfg_dist">🎛 distortion ✓ (audio {d_audio}, saturation {d_video}, {scope})</string>
+    <string key="cfg_pix">🟦 pixelation (block {deg}px) ✓</string>
+    <string key="cfg_hint">tune effects and press ✅ process</string>
+
+    <string key="btn_bass">🔊 bass boost</string>
+    <string key="btn_dist">🎛 distortion</string>
+    <string key="btn_pix">🟦 pixelation</string>
+    <string key="btn_more">more ▶</string>
+    <string key="btn_custom">⚙ custom</string>
+    <string key="btn_dumbphone">📱 dumbphone optimize</string>
+    <string key="btn_lobit">💀 extreme lobit</string>
+    <string key="btn_process">✅ process</string>
+
+    <string key="preset_dumbphone_toast">📱 optimized for dumbphone</string>
+    <string key="preset_dumbphone_start">📱 dumbphone optimize...</string>
+    <string key="preset_lobit_toast">💀 extreme lobit mode</string>
+    <string key="preset_lobit_start">💀 extreme lobit...</string>
+    <string key="preset_unsupported">unsupported media type</string>
+
+    <string key="cfg_hifi">🎚 hi-fi: {mode}</string>
+    <string key="cfg_hifi_params">γ {gamma} · c {contrast} · sat {saturation} · sh {sharpness} · dn {denoise}</string>
+    <string key="hifi_mode_auto">auto</string>
+    <string key="hifi_mode_manual">manual</string>
+    <string key="hifi_mode_off">off</string>
+    <string key="hifi_param_gamma">gamma</string>
+    <string key="hifi_param_contrast">contrast</string>
+    <string key="hifi_param_saturation">saturation</string>
+    <string key="hifi_param_sharpness">sharpness</string>
+    <string key="hifi_param_denoise">denoise</string>
+    <string key="hifi_param_value">{param} {value}</string>
+    <string key="btn_hifi">🎚 hi-fi</string>
+    <string key="btn_settings_hifi">🎚 hi-fi default</string>
+    <string key="btn_back">← back</string>
+    <string key="settings_hifi_title">🎚 hi-fi settings</string>
+    <string key="settings_hifi_hint">adjust parameters with +/- buttons</string>
+    <string key="prompt_hifi_gamma">gamma (0.5-2.0):</string>
+    <string key="prompt_hifi_contrast">contrast (0.5-2.0):</string>
+    <string key="prompt_hifi_saturation">saturation (0.5-2.5):</string>
+    <string key="prompt_hifi_sharpness">sharpness (0.0-2.0):</string>
+    <string key="prompt_hifi_denoise">denoise (0.0-6.0):</string>
+</strings>

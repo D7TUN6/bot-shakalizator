@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<strings>
+    <string key="lang_prompt">выберите язык:</string>
+    <string key="lang_set">язык изменён на {lang}</string>
+
+    <string key="welcome_title">шакализатор v2.0 by d7tun6</string>
+    <string key="welcome_desc">пришли мне фото, видео, аудио, голосовое или кружок - я испорчу качество на твой вкус.</string>
+    <string key="welcome_after">после получения файла доступны:</string>
+    <string key="welcome_levels">• уровни 1-10 и "еще больше" (любое число)</string>
+    <string key="welcome_bass">🎚 бас буст (кроме фото)</string>
+    <string key="welcome_dist">🎛 дисторшен (звук + насыщенность, на фото - только насыщенность)</string>
+    <string key="welcome_pix">🟦 пикселизация (фото/видео)</string>
+    <string key="welcome_custom">⚙ custom - точные параметры</string>
+    <string key="welcome_support">поддержка/предложения: t.me/d7tun6</string>
+    <string key="welcome_vpn">⚠️ бот запущен через vpn в россии и может работать нестабильно. если бот включен - скорее всего я уже работаю над проблемой. писать об этом не нужно.</string>
+
+    <string key="on">вкл</string>
+    <string key="off">выкл</string>
+
+    <string key="vpn_status_on">вкл ✓</string>
+    <string key="vpn_status_off">выкл ✗</string>
+
+    <string key="settings_title">⚙️ настройки</string>
+    <string key="settings_lang">🌐 язык: {lang}</string>
+    <string key="settings_vpn_on">vpn предупреждение: вкл</string>
+    <string key="settings_vpn_off">vpn предупреждение: выкл</string>
+    <string key="btn_settings_change_lang">🌐 сменить язык</string>
+    <string key="btn_settings_toggle_vpn">⚠️ vpn: {status}</string>
+
+    <string key="processing">⏳ обработка...</string>
+    <string key="caption">уровень {level} 🔊</string>
+
+    <string key="error_file_too_big">файл слишком большой: {size}мб (макс {limit}мб)</string>
+    <string key="error_download_failed">не удалось скачать файл</string>
+    <string key="error_download_failed_reason">не удалось скачать файл
+причина: {reason}</string>
+    <string key="error_file_not_found">файл не найден</string>
+    <string key="error_processing">ошибка при обработке</string>
+    <string key="error_processing_reason">ошибка при обработке
+причина: {reason}</string>
+    <string key="error_output_too_big">результат слишком большой: {size}мб (макс {limit}мб)</string>
+    <string key="error_parse">ошибка: {error}\n{prompt}</string>
+    <string key="custom_level_prompt">введи уровень (число):</string>
+    <string key="custom_level_error">введи число!</string>
+    <string key="custom_title">кастом настройка</string>
+    <string key="custom_skip">отправь - чтобы пропустить</string>
+    <string key="prompt_bass">включить бас буст? (да/нет)</string>
+    <string key="prompt_bass_deg">сила баса (например 1.5):</string>
+    <string key="prompt_pix_deg">степень пикселя (например 8):</string>
+    <string key="prompt_dist_scope">область дисторшена (audio/video/both):</string>
+    <string key="prompt_dist_audio">сила дисторшена аудио (например 1.0):</string>
+    <string key="prompt_dist_video">сила дисторшена видео (например 1.0):</string>
+    <string key="prompt_vbitrate">видео битрейт (например 500k):</string>
+    <string key="prompt_abitrate">аудио битрейт (например 128k):</string>
+    <string key="prompt_fps">fps (например 15):</string>
+    <string key="prompt_dist">дисторшен? (да/нет)</string>
+    <string key="prompt_pix">пикселизация? (да/нет)</string>
+
+    <string key="media_photo">🖼 photo</string>
+    <string key="media_video">📥 video</string>
+    <string key="media_video_note">📎 video note</string>
+    <string key="media_audio">📥 audio</string>
+    <string key="media_voice">🎤 voice</string>
+
+    <string key="cfg_level">уровень шакализации: {level}</string>
+    <string key="cfg_bass">🎚 бас буст x{deg} ✓</string>
+    <string key="cfg_dist">🎛 дисторшен ✓ (звук {d_audio}, насыщенность {d_video}, {scope})</string>
+    <string key="cfg_pix">🟦 пикселизация (блок {deg}px) ✓</string>
+    <string key="cfg_hint">настрой эффекты и жми ✅ обработать</string>
+
+    <string key="btn_bass">🔊 бас буст</string>
+    <string key="btn_dist">🎛 дисторшен</string>
+    <string key="btn_pix">🟦 пикселизация</string>
+    <string key="btn_more">еще больше ▶</string>
+    <string key="btn_custom">⚙ custom</string>
+    <string key="btn_dumbphone">📱 dumbphone optimize</string>
+    <string key="btn_lobit">💀 extreme lobit</string>
+    <string key="btn_process">✅ обработать</string>
+
+    <string key="preset_dumbphone_toast">📱 optimized for dumbphone</string>
+    <string key="preset_dumbphone_start">📱 dumbphone optimize...</string>
+    <string key="preset_lobit_toast">💀 extreme lobit mode</string>
+    <string key="preset_lobit_start">💀 extreme lobit...</string>
+    <string key="preset_unsupported">unsupported media type</string>
+
+    <string key="cfg_hifi">🎚 hi-fi: {mode}</string>
+    <string key="cfg_hifi_params">γ {gamma} · конт {contrast} · насс {saturation} · резк {sharpness} · шум {denoise}</string>
+    <string key="hifi_mode_auto">авто</string>
+    <string key="hifi_mode_manual">ручной</string>
+    <string key="hifi_mode_off">выкл</string>
+    <string key="hifi_param_gamma">гамма</string>
+    <string key="hifi_param_contrast">контраст</string>
+    <string key="hifi_param_saturation">насыщенность</string>
+    <string key="hifi_param_sharpness">резкость</string>
+    <string key="hifi_param_denoise">шумодав</string>
+    <string key="hifi_param_value">{param} {value}</string>
+    <string key="btn_hifi">🎚 hi-fi</string>
+    <string key="btn_settings_hifi">🎚 hi-fi по умолчанию</string>
+    <string key="btn_back">← назад</string>
+    <string key="settings_hifi_title">🎚 настройки hi-fi</string>
+    <string key="settings_hifi_hint">регулируй параметры кнопками +/-</string>
+    <string key="prompt_hifi_gamma">гамма (0.5-2.0):</string>
+    <string key="prompt_hifi_contrast">контраст (0.5-2.0):</string>
+    <string key="prompt_hifi_saturation">насыщенность (0.5-2.5):</string>
+    <string key="prompt_hifi_sharpness">резкость (0.0-2.0):</string>
+    <string key="prompt_hifi_denoise">шумодав (0.0-6.0):</string>
+</strings>
