@@ -8,12 +8,17 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 COPY . .
 RUN mkdir -p /data \
+ && chmod -R a+rX /src \
  && mkdir -p /libs && for b in /usr/local/bin/python3.13 /usr/bin/ffmpeg /usr/bin/ffprobe /usr/bin/dcraw; do ldd "$b" 2>/dev/null | awk '/=> \// {print $3}'; done > /tmp/libs.txt && find /usr/local/lib/python3.13/lib-dynload /install -name '*.so' ! -name '_tkinter*.so' -exec ldd {} + 2>/dev/null | awk '/=> \// {print $3}' >> /tmp/libs.txt && sort -u /tmp/libs.txt | while read -r lib; do cp --parents "$lib" /libs/ 2>/dev/null || true; done
 
 FROM gcr.io/distroless/cc-debian12:nonroot
 
 COPY --from=builder /libs/ /
 COPY --from=builder /usr/local/bin/python3.13 /usr/local/bin/python3.13
+COPY --from=builder /usr/bin/ffmpeg /usr/bin/ffmpeg
+COPY --from=builder /usr/bin/ffprobe /usr/bin/ffprobe
+COPY --from=builder /usr/bin/dcraw /usr/bin/dcraw
+
 COPY --from=builder /usr/local/lib/python3.13 /usr/local/lib/python3.13
 COPY --from=builder /install/lib/python3.13/site-packages /usr/local/lib/python3.13/site-packages
 COPY --chown=1000:100 --from=builder /data /data
@@ -30,4 +35,4 @@ ENV SHAKALIZATOR_DATA_DIR=/data \
 # uid 1000 with keep-id keeps bind mounts owned by the account
 USER 1000:100
 VOLUME ["/data"]
-ENTRYPOINT ["/usr/local/bin/python3", "/app/main.py"]
+ENTRYPOINT ["/usr/local/bin/python3.13", "/app/main.py"]
