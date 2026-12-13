@@ -4,6 +4,18 @@ from pathlib import Path
 
 from src.effects import HiFiEffect, HiFiManualParams
 
+_USER_COLUMNS = [
+    ("user_id", "INTEGER PRIMARY KEY"),
+    ("lang", "TEXT NOT NULL DEFAULT 'ru'"),
+    ("show_vpn_warning", "INTEGER NOT NULL DEFAULT 1"),
+    ("hifi_mode", "TEXT NOT NULL DEFAULT 'off'"),
+    ("hifi_gamma", "REAL"),
+    ("hifi_contrast", "REAL"),
+    ("hifi_saturation", "REAL"),
+    ("hifi_sharpness", "REAL"),
+    ("hifi_denoise", "REAL"),
+]
+
 
 class Database:
     def __init__(self, db_path=None):
@@ -12,8 +24,9 @@ class Database:
                 Path(__file__).parent.parent / "data"
             )
             db_path = str(Path(base) / "users.db")
-        Path(db_path).parent.mkdir(parents=True, exist_ok=True)
-        self.conn = sqlite3.connect(db_path, check_same_thread=False)
+        self.path = Path(db_path)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.conn = sqlite3.connect(str(self.path), check_same_thread=False)
         self.conn.execute("PRAGMA page_size = 4096")
         self.conn.execute("PRAGMA cache_size = -2000")
         self.conn.execute("PRAGMA journal_mode = WAL")
@@ -31,29 +44,21 @@ class Database:
             CREATE TABLE IF NOT EXISTS users (
                 user_id INTEGER PRIMARY KEY,
                 lang TEXT NOT NULL DEFAULT 'ru',
-                show_vpn_warning INTEGER NOT NULL DEFAULT 1
+                show_vpn_warning INTEGER NOT NULL DEFAULT 1,
+                hifi_mode TEXT NOT NULL DEFAULT 'off'
             )
             """
         )
-        cursor = self.conn.execute("PRAGMA table_info(users)")
-        columns = {row[1] for row in cursor.fetchall()}
-        if "show_vpn_warning" not in columns:
-            self.conn.execute(
-                "ALTER TABLE users ADD COLUMN show_vpn_warning INTEGER NOT NULL DEFAULT 1"
-            )
-        if "hifi_mode" not in columns:
-            self.conn.execute(
-                "ALTER TABLE users ADD COLUMN hifi_mode TEXT NOT NULL DEFAULT 'off'"
-            )
-        for col, ty in [
-            ("hifi_gamma", "REAL"),
-            ("hifi_contrast", "REAL"),
-            ("hifi_saturation", "REAL"),
-            ("hifi_sharpness", "REAL"),
-            ("hifi_denoise", "REAL"),
-        ]:
+        columns = {row[1] for row in self.conn.execute("PRAGMA table_info(users)")}
+        for col, ty in _USER_COLUMNS[3:]:
             if col not in columns:
                 self.conn.execute(f"ALTER TABLE users ADD COLUMN {col} {ty}")
+
+        info = {
+            row[1]: row for row in self.conn.execute("PRAGMA table_info(users)")
+        }
+        if info.get("hifi_mode", (None,) * 5)[4] not in ("'off'", '"off"'):
+            self._rebuild_users()
 
         self.conn.execute(
             "CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)"
@@ -66,6 +71,25 @@ class Database:
             print("reset all users to hifi_mode='off' (one-time migration)")
         self.conn.commit()
 
+    def _rebuild_users(self):
+        columns = [row[1] for row in self.conn.execute("PRAGMA table_info(users)")]
+        definition = ",\n                ".join(f"{name} {ty}" for name, ty in _USER_COLUMNS)
+        self.conn.commit()
+        self.conn.execute("BEGIN IMMEDIATE")
+        try:
+            self.conn.execute(f"CREATE TABLE users_new (\n                {definition}\n            )")
+            shared = [name for name, _ in _USER_COLUMNS if name in columns]
+            names = ", ".join(shared)
+            self.conn.execute(
+                f"INSERT INTO users_new ({names}) SELECT {names} FROM users"
+            )
+            self.conn.execute("DROP TABLE users")
+            self.conn.execute("ALTER TABLE users_new RENAME TO users")
+            self.conn.commit()
+        except Exception:
+            self.conn.rollback()
+            raise
+
     def _ensure_row(self, user_id):
         self.conn.execute(
             "INSERT OR IGNORE INTO users (user_id) VALUES (?)", (user_id,)
@@ -73,11 +97,9 @@ class Database:
         self.conn.commit()
 
     def get_lang(self, user_id):
-        self._ensure_row(user_id)
-        cursor = self.conn.execute(
+        row = self.conn.execute(
             "SELECT lang FROM users WHERE user_id = ?", (user_id,)
-        )
-        row = cursor.fetchone()
+        ).fetchone()
         return row[0] if row else "ru"
 
     def set_lang(self, user_id, lang):
@@ -88,11 +110,9 @@ class Database:
         self.conn.commit()
 
     def get_vpn_warning(self, user_id):
-        self._ensure_row(user_id)
-        cursor = self.conn.execute(
+        row = self.conn.execute(
             "SELECT show_vpn_warning FROM users WHERE user_id = ?", (user_id,)
-        )
-        row = cursor.fetchone()
+        ).fetchone()
         return bool(row[0]) if row else True
 
     def set_vpn_warning(self, user_id, value):
@@ -104,11 +124,9 @@ class Database:
         self.conn.commit()
 
     def get_hifi_mode(self, user_id):
-        self._ensure_row(user_id)
-        cursor = self.conn.execute(
+        row = self.conn.execute(
             "SELECT hifi_mode FROM users WHERE user_id = ?", (user_id,)
-        )
-        row = cursor.fetchone()
+        ).fetchone()
         return row[0] if row else "off"
 
     def set_hifi_mode(self, user_id, mode):
@@ -119,13 +137,11 @@ class Database:
         self.conn.commit()
 
     def get_hifi_params(self, user_id):
-        self._ensure_row(user_id)
-        cursor = self.conn.execute(
+        row = self.conn.execute(
             "SELECT hifi_gamma, hifi_contrast, hifi_saturation, hifi_sharpness, hifi_denoise "
             "FROM users WHERE user_id = ?",
             (user_id,),
-        )
-        row = cursor.fetchone()
+        ).fetchone()
         if row:
             base = HiFiManualParams()
             return HiFiManualParams(
@@ -157,3 +173,6 @@ class Database:
         mode = self.get_hifi_mode(user_id)
         params = self.get_hifi_params(user_id)
         return HiFiEffect.from_mode(mode, params)
+
+    def close(self):
+        self.conn.close()

@@ -1,8 +1,6 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <strings>
     <string key="lang_prompt">выберите язык:</string>
-    <string key="lang_set">язык изменён на {lang}</string>
-
     <string key="welcome_title">шакализатор v2.0 by d7tun6</string>
     <string key="welcome_desc">пришли мне фото, видео, аудио, голосовое или кружок - я испорчу качество на твой вкус.</string>
     <string key="welcome_after">после получения файла доступны:</string>
@@ -13,29 +11,23 @@
     <string key="welcome_custom">⚙ custom - точные параметры</string>
     <string key="welcome_support">поддержка/предложения: t.me/d7tun6</string>
     <string key="welcome_vpn">⚠️ бот запущен через vpn в россии и может работать нестабильно. если бот включен - скорее всего я уже работаю над проблемой. писать об этом не нужно.</string>
-
     <string key="on">вкл</string>
     <string key="off">выкл</string>
-
     <string key="vpn_status_on">вкл ✓</string>
     <string key="vpn_status_off">выкл ✗</string>
-
     <string key="settings_title">⚙️ настройки</string>
     <string key="settings_lang">🌐 язык: {lang}</string>
     <string key="settings_vpn_on">vpn предупреждение: вкл</string>
     <string key="settings_vpn_off">vpn предупреждение: выкл</string>
     <string key="btn_settings_change_lang">🌐 сменить язык</string>
     <string key="btn_settings_toggle_vpn">⚠️ vpn: {status}</string>
-
     <string key="processing">⏳ обработка...</string>
-    <string key="caption">уровень {level} 🔊</string>
-
+    <string key="already_processing">уже обрабатывается, подожди немного</string>
+    <string key="caption">уровень {level}</string>
     <string key="error_file_too_big">файл слишком большой: {size}мб (макс {limit}мб)</string>
-    <string key="error_download_failed">не удалось скачать файл</string>
     <string key="error_download_failed_reason">не удалось скачать файл
 причина: {reason}</string>
     <string key="error_file_not_found">файл не найден</string>
-    <string key="error_processing">ошибка при обработке</string>
     <string key="error_processing_reason">ошибка при обработке
 причина: {reason}</string>
     <string key="error_output_too_big">результат слишком большой: {size}мб (макс {limit}мб)</string>
@@ -44,6 +36,10 @@
     <string key="custom_level_error">введи число!</string>
     <string key="custom_title">кастом настройка</string>
     <string key="custom_skip">отправь - чтобы пропустить</string>
+    <string key="custom_prev_answer">ваш ответ: {answer}</string>
+    <string key="btn_survey_back">← назад</string>
+    <string key="btn_survey_fwd">→ вперёд</string>
+    <string key="btn_survey_cancel">✕ отмена</string>
     <string key="prompt_bass">включить бас буст? (да/нет)</string>
     <string key="prompt_bass_deg">сила баса (например 1.5):</string>
     <string key="prompt_pix_deg">степень пикселя (например 8):</string>
@@ -55,19 +51,16 @@
     <string key="prompt_fps">fps (например 15):</string>
     <string key="prompt_dist">дисторшен? (да/нет)</string>
     <string key="prompt_pix">пикселизация? (да/нет)</string>
-
     <string key="media_photo">🖼 photo</string>
-    <string key="media_video">📥 video</string>
+    <string key="media_video">🎬 видео</string>
     <string key="media_video_note">📎 video note</string>
-    <string key="media_audio">📥 audio</string>
+    <string key="media_audio">🎵 аудио</string>
     <string key="media_voice">🎤 voice</string>
-
     <string key="cfg_level">уровень шакализации: {level}</string>
     <string key="cfg_bass">🎚 бас буст x{deg} ✓</string>
     <string key="cfg_dist">🎛 дисторшен ✓ (звук {d_audio}, насыщенность {d_video}, {scope})</string>
     <string key="cfg_pix">🟦 пикселизация (блок {deg}px) ✓</string>
     <string key="cfg_hint">настрой эффекты и жми ✅ обработать</string>
-
     <string key="btn_bass">🔊 бас буст</string>
     <string key="btn_dist">🎛 дисторшен</string>
     <string key="btn_pix">🟦 пикселизация</string>
@@ -76,17 +69,24 @@
     <string key="btn_dumbphone">📱 dumbphone optimize</string>
     <string key="btn_lobit">💀 extreme lobit</string>
     <string key="btn_process">✅ обработать</string>
-
-    <string key="preset_dumbphone_toast">📱 optimized for dumbphone</string>
     <string key="preset_dumbphone_start">📱 dumbphone optimize...</string>
-    <string key="preset_lobit_toast">💀 extreme lobit mode</string>
     <string key="preset_lobit_start">💀 extreme lobit...</string>
-    <string key="preset_unsupported">unsupported media type</string>
-
+    <string key="btn_vol5000">📢 громкость +5000</string>
+    <string key="cfg_vol5000">📢 громкость +5000 ✓</string>
+    <string key="btn_ultra">🔥 ультра шакал</string>
+    <string key="preset_ultra_start">🔥 ультра шакал...</string>
+    <string key="btn_sstv">📺 SSTV</string>
+    <string key="btn_sstv_arthouse">🎨 SSTV arthouse</string>
+    <string key="cfg_dtunizer">💜 dtunizer ✓</string>
+    <string key="cfg_sstv">📺 SSTV ✓</string>
+    <string key="cfg_sstv_arthouse">🎨 SSTV arthouse ✓</string>
+    <string key="btn_aac_flanger">🧪 aac flanger</string>
+    <string key="btn_dtunizer">💜 dtunizer</string>
     <string key="cfg_hifi">🎚 hi-fi: {mode}</string>
     <string key="cfg_hifi_params">γ {gamma} · конт {contrast} · насс {saturation} · резк {sharpness} · шум {denoise}</string>
     <string key="hifi_mode_auto">авто</string>
     <string key="hifi_mode_manual">ручной</string>
+    <string key="hifi_mode_lite">lite</string>
     <string key="hifi_mode_off">выкл</string>
     <string key="hifi_param_gamma">гамма</string>
     <string key="hifi_param_contrast">контраст</string>
@@ -94,7 +94,6 @@
     <string key="hifi_param_sharpness">резкость</string>
     <string key="hifi_param_denoise">шумодав</string>
     <string key="hifi_param_value">{param} {value}</string>
-    <string key="btn_hifi">🎚 hi-fi</string>
     <string key="btn_settings_hifi">🎚 hi-fi по умолчанию</string>
     <string key="btn_back">← назад</string>
     <string key="settings_hifi_title">🎚 настройки hi-fi</string>
@@ -104,4 +103,20 @@
     <string key="prompt_hifi_saturation">насыщенность (0.5-2.5):</string>
     <string key="prompt_hifi_sharpness">резкость (0.0-2.0):</string>
     <string key="prompt_hifi_denoise">шумодав (0.0-6.0):</string>
+    <string key="stats_admin_only">статистика только для админов</string>
+    <string key="welcome_codec">🎬 видео кодеки: H.264, H.263+, HuffYUV, UtVideo, ASV2, WMV1, MS Video 1 (в т.ч. MP4)</string>
+    <string key="welcome_glitch">👾 глитч, 🗜 пережовка и повторная шакализация результата</string>
+    <string key="welcome_extra">📢 громкость +5000, 🔥 пресет ультра шакал, 🧪 aac flanger, 💜 dtunizer, 📺 SSTV, 🎨 SSTV arthouse</string>
+    <string key="cfg_codec">🎬 кодек: {codec}</string>
+    <string key="cfg_glitch">👾 глитч ✓</string>
+    <string key="cfg_chew">🗜 пережовка ✓</string>
+    <string key="btn_codec">🎬 кодек</string>
+    <string key="btn_glitch">👾 глитч</string>
+    <string key="btn_chew">🗜 пережовка</string>
+    <string key="btn_msvideo_glitch">📺 MS Video 1 → MP4 (глитч)</string>
+    <string key="codec_title">🎬 выбери кодек видео:</string>
+    <string key="preset_msvideo_glitch_start">📺 MS Video 1 → MP4 с глитчем...</string>
+    <string key="btn_reopen">🔁 другой пресет</string>
+    <string key="btn_reshakal">🔥 шакальнуть результат</string>
+    <string key="error_cache_missing">кэш этого файла уже очищен. отправь файл заново.</string>
 </strings>

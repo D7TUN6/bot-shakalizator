@@ -1,15 +1,9 @@
-# ============================================================
-# SECRETS — never commit these
-# ============================================================
-
-# environment / config files that may hold real values
+# secrets and local config
 .env
 .env.*
 !.env.example
 config.env
 production.env
-
-# all key/cert/credential material (just in case)
 *.pem
 *.key
 *.p12
@@ -26,24 +20,15 @@ id_rsa
 id_ed25519
 credentials.json
 service_account.json
-secrets/*
+secrets/
 secret*
-
-# token-like files
 *.token
 *.tokens
 
-# ============================================================
-# GARBAGE / session junk
-# ============================================================
-
-# opencode / agent session transcripts (contains local file paths etc.)
+# local session files
 ses
 
-# ============================================================
-# PYTHON
-# ============================================================
-
+# python
 __pycache__/
 *.py[cod]
 *$py.class
@@ -62,10 +47,7 @@ env/
 .coverage
 htmlcov/
 
-# ============================================================
-# RUNTIME DATA (never commit)
-# ============================================================
-
+# runtime data
 data/
 tmp/
 *.db
@@ -77,10 +59,7 @@ tmp/
 logs/
 nohup.out
 
-# ============================================================
-# EDITORS / OS
-# ============================================================
-
+# editors and os
 .idea/
 .vscode/
 *.swp
@@ -88,3 +67,4 @@ nohup.out
 *~
 .DS_Store
 Thumbs.db
+userdata/

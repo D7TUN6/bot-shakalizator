@@ -1,6 +1,6 @@
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Dict
 
 SUPPORTED_LANGS = {
     "ru": "русский",
@@ -12,6 +12,17 @@ SUPPORTED_LANGS = {
     "it": "italiano",
     "nl": "nederlands",
 }
+
+LANG_FLAGS = [
+    ("ru", "\U0001f1f7\U0001f1fa"),
+    ("uk", "\U0001f1fa\U0001f1e6"),
+    ("be", "\U0001f1e7\U0001f1fe"),
+    ("en", "\U0001f1ec\U0001f1e7"),
+    ("de", "\U0001f1e9\U0001f1ea"),
+    ("fr", "\U0001f1eb\U0001f1f7"),
+    ("it", "\U0001f1ee\U0001f1f9"),
+    ("nl", "\U0001f1f3\U0001f1f1"),
+]
 
 
 def _find_locales_dir():
@@ -66,10 +77,13 @@ def t(key: str, lang: str) -> str:
 def t_fmt(key: str, lang: str, args: list) -> str:
     strings = _load_lang(lang)
     val = strings.get(key)
-    if val is None and lang != "ru":
-        val = _load_lang("ru").get(key)
+    for fallback in ("en", "ru"):
+        if val is None and lang != fallback:
+            val = _load_lang(fallback).get(key)
     if val is None:
         val = key
+
+    val = val.replace("\\n", "\n")
 
     if not args:
         return val

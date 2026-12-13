@@ -1,19 +1,25 @@
 import asyncio
 import json
 import logging
-import os
 from pathlib import Path
 
 from src.config import clamp, level_to_t, lerp
 from src.effects import (
     compile_hifi_filter,
-    HiFiEffect,
-    HiFiManualParams,
+    gamut_vf,
+    glitch_image_vf,
     photo_gamut,
     raw_denoise_filter,
     raw_wb_filter,
 )
-from src.media.shared import pixelate_filter, run_ffmpeg, run_ffprobe, TempWorkspace
+from src.media.shared import (
+    DTUNIZER_PALETTE,
+    pixelate_filter,
+    run_ffmpeg,
+    run_ffprobe,
+    TempWorkspace,
+)
+from src.media.sstv import process_sstv_photo
 
 logger = logging.getLogger(__name__)
 
@@ -21,6 +27,18 @@ RAW_EXTENSIONS = [
     "dng", "raw", "cr2", "cr3", "nef", "arw", "rw2", "orf", "raf", "pef",
     "erf", "srw", "3fr", "kdc", "dcr", "srw",
 ]
+
+HIFI_LITE_MAX_SIDE = 1280
+HIFI_LITE_Q = 4
+PHOTO_CHEW_MAX_SIDE = 1280
+PHOTO_CHEW_Q = 20
+
+
+def _fit_filter(limit):
+    return (
+        f"scale='min(iw,{limit})':'min(ih,{limit})':"
+        "force_original_aspect_ratio=decrease:flags=lanczos"
+    )
 
 
 class ImageStats:
@@ -155,8 +173,7 @@ async def _demosaic_raw(src, workspace):
     if not is_raw_photo(src):
         return (src, "ffmpeg")
 
-    parent = src.parent
-    inter = workspace.file(parent, "inter.png")
+    inter = workspace.file("inter.png")
 
     try:
         p = await _demosaic_dcraw(src)
@@ -189,27 +206,32 @@ def _build_manual_hifi_filter(params):
 
 def _build_photo_vf(data, stats, wb, is_raw):
     hifi_on = not data.hifi.is_off()
+    lite = data.hifi.is_lite()
+    enhancing = data.hifi.is_enhancing()
     vf = []
     if hifi_on and is_raw:
         if wb is not None:
             r, g, b = wb
             vf.append(raw_wb_filter(r, g, b))
-        vf.append(raw_denoise_filter())
+        if enhancing:
+            vf.append(raw_denoise_filter())
     enh = None
     if data.hifi.is_manual():
         p = data.hifi.manual_params()
         enh = _build_manual_hifi_filter(p)
-    else:
+    elif enhancing:
         enh = compile_hifi_filter(data.hifi, stats)
     if enh:
         vf.append(enh)
-    if not hifi_on:
+    if not hifi_on or lite:
         if data.pix:
             vf.append(pixelate_filter(data.pix_deg))
         if data.dist:
             scope = data.dist_scope
             if scope in ("video", "both"):
                 vf.append(gamut_vf(data.dist_video))
+    if getattr(data, "glitch", False):
+        vf.append(glitch_image_vf())
     return vf
 
 
@@ -228,10 +250,29 @@ async def _video_size(path):
     return (int(parts[0].strip()), int(parts[1].strip()))
 
 
+async def _chew_photo(path, workspace):
+    tmp = workspace.file("chew.jpg")
+    cmd = [
+        "ffmpeg", "-y",
+        "-i", str(path),
+        "-vf", _fit_filter(PHOTO_CHEW_MAX_SIDE),
+        "-frames:v", "1",
+        "-q:v", str(PHOTO_CHEW_Q),
+        str(tmp),
+    ]
+    await run_ffmpeg(cmd)
+    tmp.replace(path)
+
+
 async def process_photo(src, data, out):
     level = data.level
     t = level_to_t(level)
-    qv = int(clamp(lerp(2.0, 31.0, t), 2.0, 31.0))
+    if getattr(data, "qscale", None) is not None:
+        qv = int(clamp(float(data.qscale), 1.0, 31.0))
+    elif data.hifi.is_lite():
+        qv = HIFI_LITE_Q
+    else:
+        qv = int(clamp(lerp(2.0, 31.0, t), 2.0, 31.0))
 
     src = Path(src)
     out = Path(out)
@@ -259,11 +300,23 @@ async def process_photo(src, data, out):
         wb = (r, g, b)
 
     vf = _build_photo_vf(data, stats, wb, is_raw)
+    if getattr(data, "scale_w", None) is not None:
+        scale_h = data.scale_h if getattr(data, "scale_h", None) is not None else -2
+        vf.insert(0, f"scale={int(data.scale_w)}:{scale_h}")
+    elif data.hifi.is_lite():
+        vf.insert(0, _fit_filter(HIFI_LITE_MAX_SIDE))
 
     n_passes = (4 * max(level, 1)) if data.hifi.is_off() else 1
-    n_passes = max(4, min(n_passes, 64))
+    if getattr(data, "qscale", None) is not None:
+        n_passes = 1
+    elif not data.hifi.is_lite():
+        n_passes = max(4, min(n_passes, 64))
 
-    work_factor = lerp(1.0, 0.5, clamp(t, 0.0, 1.0)) if data.hifi.is_off() else 1.0
+    work_factor = (
+        lerp(1.0, 0.5, clamp(t, 0.0, 1.0))
+        if data.hifi.is_off() and getattr(data, "qscale", None) is None
+        else 1.0
+    )
 
     restore_w = None
     restore_h = None
@@ -279,7 +332,7 @@ async def process_photo(src, data, out):
             sf = f"scale=iw*{work_factor:.4f}:ih*{work_factor:.4f}"
             vfstr = f"{sf},{vfstr}" if vfstr else sf
 
-        next_path = out if is_last else ws.file(req_dir, f"pass{i + 1}.jpg")
+        next_path = out if is_last else ws.file(f"pass{i + 1}.jpg")
 
         final_vf = None
         if is_last and work_factor < 0.999 and restore_w and restore_h:
@@ -297,6 +350,46 @@ async def process_photo(src, data, out):
         logger.debug("photo pass%d cmd: %s", i + 1, " ".join(cmd))
         await run_ffmpeg(cmd)
         current = next_path
+
+    if getattr(data, "chew", False):
+        await _chew_photo(out, ws)
+
+    if getattr(data, "dtunizer", False):
+        await _dtunizer_photo(out, ws)
+
+    if getattr(data, "sstv", False) or getattr(data, "sstv_arthouse", False):
+        await process_sstv_photo(
+            out,
+            out,
+            bool(getattr(data, "sstv_arthouse", False)),
+        )
+
+
+async def _dtunizer_photo(path, workspace):
+    palette = DTUNIZER_PALETTE
+    if not palette.is_file():
+        palette = workspace.file("palette.png")
+        await run_ffmpeg(
+            [
+                "ffmpeg", "-y",
+                "-i", str(path),
+                "-vf", "palettegen=max_colors=256",
+                str(palette),
+            ]
+        )
+    tmp = workspace.file("dtunized.jpg")
+    await run_ffmpeg(
+        [
+            "ffmpeg", "-y",
+            "-i", str(path),
+            "-i", str(palette),
+            "-filter_complex", "paletteuse",
+            "-frames:v", "1",
+            "-q:v", "2",
+            str(tmp),
+        ]
+    )
+    tmp.replace(path)
 
 
 async def dumbphone_photo(src, out, data):

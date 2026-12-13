@@ -4,11 +4,12 @@ from pathlib import Path
 
 from src.config import FFMPEG_LIMIT, FFMPEG_TIMEOUT
 from src.effects import bass_vf, dist_audio_vf, gamut_vf
-from src.ramfs import TempFile
 
 logger = logging.getLogger(__name__)
 
-_FFMPEG_SEM = asyncio.Semaphore(min(FFMPEG_LIMIT, 2))
+DTUNIZER_PALETTE = Path(__file__).resolve().parents[2] / "assets" / "dtunizer_palette.png"
+
+_FFMPEG_SEM = asyncio.Semaphore(max(1, FFMPEG_LIMIT))
 
 
 async def run_ffmpeg(cmd):
@@ -56,6 +57,14 @@ async def run_ffprobe(args):
 
 def build_audio_filters(data, sample_rate, level):
     af = []
+    if getattr(data, "chew", False):
+        af.extend([
+            "aformat=sample_rates=8000",
+            "acrusher=level_in=8:level_out=1:bits=3:mode=lin",
+            "volume=3.0",
+            "aecho=0.8:0.88:60:0.4",
+        ])
+        sample_rate = 8000
     if data.bass:
         af.append(bass_vf(data.bass_deg))
     if level >= 7:
@@ -66,6 +75,8 @@ def build_audio_filters(data, sample_rate, level):
         scope = data.dist_scope
         if scope in ("audio", "both"):
             af.append(dist_audio_vf(data.dist_audio))
+    if getattr(data, "vol5000", False):
+        af.append("volume=50")
     return af
 
 
@@ -89,13 +100,7 @@ def video_soft_filters(data, res_w=None, res_h=None):
 
 class TempWorkspace:
     def __init__(self, base):
-        self._guard = []
-        self._base = base
+        self.base = Path(base)
 
-    def track(self, path):
-        self._guard.append(TempFile(Path(path)))
-
-    def file(self, base, name):
-        p = Path(base) / name
-        self.track(p)
-        return p
+    def file(self, name):
+        return self.base / name

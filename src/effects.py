@@ -35,6 +35,12 @@ class HiFiEffect:
     def is_manual(self):
         return self.mode == "manual"
 
+    def is_lite(self):
+        return self.mode == "lite"
+
+    def is_enhancing(self):
+        return self.mode in ("auto", "manual")
+
     def manual_params(self):
         if self.mode == "manual":
             return HiFiManualParams(
@@ -108,7 +114,7 @@ def photo_gamut(img, amount):
     min_c = np.minimum(np.minimum(r, g), b)
     delta = max_c - min_c
 
-    saturation = np.where(max_c == 0.0, 0.0, delta / max_c)
+    saturation = np.divide(delta, max_c, out=np.zeros_like(delta), where=max_c != 0)
     value = max_c
 
     sat_mult = clamp(a * 3.0, 0.0, 8.0)
@@ -117,7 +123,9 @@ def photo_gamut(img, amount):
     new_max = value
     new_min = new_max * (1.0 - saturation)
 
-    ratio = np.where(delta == 0.0, 0.0, (new_max - new_min) / delta)
+    ratio = np.divide(
+        new_max - new_min, delta, out=np.zeros_like(delta), where=delta != 0
+    )
 
     out_r = np.minimum(new_min + (r - min_c) * ratio, 255.0)
     out_g = np.minimum(new_min + (g - min_c) * ratio, 255.0)
@@ -137,6 +145,18 @@ def raw_wb_filter(red_mean, green_mean, blue_mean):
 
 def raw_denoise_filter():
     return "hqdn3d=3:2:4:3"
+
+
+def glitch_image_vf():
+    return "rgbashift=rh=-8:bh=8:rv=4:bv=-4,noise=alls=45:allf=t+u"
+
+
+def glitch_video_bsf(codec_key, wrap_mp4=False):
+    if codec_key in ("h264", "utvideo", "wmv1"):
+        return "noise=amount=if(key\\,0\\,1500)"
+    if wrap_mp4:
+        return "noise=amount=if(key\\,0\\,2000)"
+    return "noise=amount=2000"
 
 
 def compile_hifi_filter(effect, stats=None):
