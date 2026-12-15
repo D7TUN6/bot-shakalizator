@@ -184,7 +184,20 @@ async def fetch_file_to(bot, tg_file, file_id, dst_path):
             await run_in_pool(shutil.copy2, source, dst_path)
             return
     file = tg_file if tg_file is not None else await bot.get_file(file_id)
-    await file.download_to_drive(dst_path)
+    # The local Bot API server may still be fetching a large file from
+    # Telegram when the download starts, so allow minutes per attempt and
+    # retry: a retry hits the copy the local server has just cached.
+    last_exc: Exception | None = None
+    for attempt in range(3):
+        try:
+            await file.download_to_drive(dst_path, timeout=900)
+            return
+        except Exception as e:
+            last_exc = e
+            if attempt < 2:
+                logger.warning("download attempt %d failed: %s", attempt + 1, e)
+    assert last_exc is not None
+    raise last_exc
 
 
 def _is_control(ch):

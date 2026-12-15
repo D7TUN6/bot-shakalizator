@@ -231,8 +231,8 @@ async def run_bot():
     # The local Bot API server may still be downloading or uploading a
     # large file when these calls run; its timeouts need minutes, not seconds.
     request = HTTPXRequest(
-        read_timeout=60.0,
-        write_timeout=60.0,
+        read_timeout=180.0,
+        write_timeout=120.0,
         connect_timeout=10.0,
         pool_timeout=10.0,
         media_write_timeout=300.0,
