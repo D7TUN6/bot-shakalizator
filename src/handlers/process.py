@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import shutil
 import uuid
@@ -134,9 +135,19 @@ async def handle_media(state, msg):
         # virtio-fs that blocked the event loop when done inline.
         await run_in_pool(shutil.rmtree, req_dir_path, True)
 
-    try:
-        tg_file = await state.bot.get_file(file_id)
-    except Exception as e:
+    tg_file = None
+    last_exc: Exception | None = None
+    for attempt in range(3):
+        try:
+            tg_file = await state.bot.get_file(file_id)
+            break
+        except Exception as e:
+            last_exc = e
+            logger.warning("get_file attempt %d failed: %s", attempt + 1, e)
+            if attempt < 2:
+                await asyncio.sleep(3 * (attempt + 1))
+    if tg_file is None:
+        e = last_exc
         full = f"get_file({file_id}): {e}"
         logger.error("download failed: %s", full)
         await _send_text(
