@@ -189,8 +189,11 @@ async def fetch_file_to(bot, tg_file, file_id, dst_path):
         if source.is_file():
             # Copy in a worker: a large download on the shared
             # filesystem blocks the event loop if done inline.
-            await run_in_pool(shutil.copy2, source, dst_path)
-            return
+            try:
+                await run_in_pool(shutil.copy2, source, dst_path)
+                return
+            except OSError:
+                continue
     # The local Bot API server may still be fetching a large file from
     # Telegram when the download starts, so allow minutes per attempt and
     # retry: a retry hits the copy the local server has just cached.
