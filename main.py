@@ -242,6 +242,7 @@ async def run_bot():
         bot = Bot(
             token=BOT_TOKEN,
             base_url=api_url.rstrip("/") + "/bot",
+            base_file_url=api_url.rstrip("/") + "/file/bot",
             request=request,
         )
         logger.info("using local bot api server: %s", api_url)
