@@ -190,7 +190,7 @@ async def fetch_file_to(bot, tg_file, file_id, dst_path):
     last_exc: Exception | None = None
     for attempt in range(3):
         try:
-            await file.download_to_drive(dst_path, timeout=900)
+            await file.download_to_drive(dst_path)
             return
         except Exception as e:
             last_exc = e
