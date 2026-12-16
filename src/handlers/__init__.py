@@ -7,7 +7,6 @@ import time
 import uuid
 from pathlib import Path
 
-import httpx
 from telegram.error import RetryAfter
 
 from src.media.photo import is_raw_photo
@@ -176,37 +175,31 @@ def is_group(msg):
 
 
 async def fetch_file_to(bot, tg_file, file_id, dst_path):
-    path = getattr(tg_file, "file_path", None)
-    if path:
-        source = Path(path)
-        if source.is_absolute() and source.is_file():
+    file = tg_file if tg_file is not None else await bot.get_file(file_id)
+    raw_path = getattr(file, "file_path", None) or ""
+    candidates = [raw_path] if raw_path.startswith("/") else []
+    api_url = os.environ.get("BOT_API_URL", "").strip().rstrip("/")
+    token = getattr(bot, "token", None) or getattr(bot, "_token", None)
+    if token:
+        for prefix in (f"{api_url}/file/bot{token}", f"https://api.telegram.org/file/bot{token}"):
+            if prefix and raw_path.startswith(prefix):
+                candidates.append("/" + raw_path[len(prefix):].lstrip("/"))
+    for cand in candidates:
+        source = Path(cand)
+        if source.is_file():
             # Copy in a worker: a large download on the shared
             # filesystem blocks the event loop if done inline.
             await run_in_pool(shutil.copy2, source, dst_path)
             return
-    file = tg_file if tg_file is not None else await bot.get_file(file_id)
     # The local Bot API server may still be fetching a large file from
-    # Telegram when the download starts and answers only once its copy is
-    # ready, so stream it directly with a long per-chunk timeout instead of
-    # the request object's short timeouts. Retry: a retry hits the copy the
-    # local server has just cached.
+    # Telegram when the download starts, so allow minutes per attempt and
+    # retry: a retry hits the copy the local server has just cached.
     last_exc: Exception | None = None
     for attempt in range(3):
         try:
-            api_url = os.environ.get("BOT_API_URL", "").strip().rstrip("/")
-            token = getattr(bot, "token", None) or getattr(bot, "_token", None)
-            remote_path = getattr(file, "file_path", None)
-            if api_url and token and remote_path:
-                url = f"{api_url}/file/bot{token}/{remote_path}"
-                timeout = httpx.Timeout(connect=10.0, read=600.0, write=10.0, pool=10.0)
-                async with httpx.AsyncClient(timeout=timeout) as client:
-                    async with client.stream("GET", url) as resp:
-                        resp.raise_for_status()
-                        with open(dst_path, "wb") as fh:
-                            async for chunk in resp.aiter_bytes(262144):
-                                fh.write(chunk)
-            else:
-                await file.download_to_drive(dst_path)
+            await file.download_to_drive(
+                dst_path, read_timeout=900.0, connect_timeout=30.0, pool_timeout=120.0
+            )
             return
         except Exception as e:
             last_exc = e
