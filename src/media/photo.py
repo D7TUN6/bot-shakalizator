@@ -32,6 +32,7 @@ HIFI_LITE_MAX_SIDE = 1280
 HIFI_LITE_Q = 4
 PHOTO_CHEW_MAX_SIDE = 1280
 PHOTO_CHEW_Q = 20
+ANALYZE_MAX_SIDE = 1024
 
 
 def _fit_filter(limit):
@@ -86,9 +87,10 @@ async def _lavfi_tag(graph, tag):
 
 async def analyze_image(path):
     p = escape_lavfi_path(path)
-    main_graph = f"movie={p},format=rgb24,signalstats"
+    fit = _fit_filter(ANALYZE_MAX_SIDE)
+    main_graph = f"movie={p},{fit},format=rgb24,signalstats"
     noise_graph = (
-        f"movie={p},format=rgb24,split[a][b];"
+        f"movie={p},{fit},format=rgb24,split[a][b];"
         f"[a]gblur=sigma=3[blur];"
         f"[b][blur]blend=all_mode=difference,format=gray,signalstats"
     )
@@ -122,7 +124,7 @@ async def analyze_image(path):
 
 async def _measure_channel_means(path):
     p = escape_lavfi_path(path)
-    base = f"movie={p},format=rgb24,"
+    base = f"movie={p},{_fit_filter(ANALYZE_MAX_SIDE)},format=rgb24,"
 
     red = await _lavfi_tag(
         f"{base}geq=r='r(X,Y)':g='r(X,Y)':b='r(X,Y)',format=gray,signalstats",

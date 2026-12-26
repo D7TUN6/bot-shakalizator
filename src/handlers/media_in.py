@@ -38,12 +38,17 @@ async def on_text_group(state, msg):
 
 
 async def bot_mentioned(state, msg):
-    try:
-        me = await state.bot.get_me()
-    except Exception:
-        return False
-
-    bot_username = (me.username or "").lower()
+    bot_username = (state.bot_username or "").lower()
+    bot_id = state.bot_id
+    if not bot_username or not bot_id:
+        try:
+            me = await state.bot.get_me()
+        except Exception:
+            return False
+        bot_username = (me.username or "").lower()
+        bot_id = me.id
+        state.bot_username = bot_username
+        state.bot_id = bot_id
     if not bot_username:
         return False
 
@@ -66,6 +71,19 @@ async def bot_mentioned(state, msg):
             if text[start:end].lower() == mention:
                 return True
         elif entity.type == "text_mention":
-            if entity.user and entity.user.id == me.id:
+            if entity.user and entity.user.id == bot_id:
                 return True
-    return False
+
+    # Some clients omit caption/mention entities (or send a plain @username).
+    # Match the handle directly as a fallback so pings on media are never lost.
+    lower = text.lower()
+    start = 0
+    while True:
+        pos = lower.find(mention, start)
+        if pos == -1:
+            return False
+        before = lower[pos - 1] if pos > 0 else " "
+        after = lower[pos + len(mention):pos + len(mention) + 1]
+        if not (before.isalnum() or before == "_") and not (after.isalnum() or after == "_"):
+            return True
+        start = pos + 1

@@ -16,7 +16,10 @@ async def run_ffmpeg(cmd):
     async with _FFMPEG_SEM:
         full_cmd = list(cmd)
         if full_cmd and full_cmd[0] in ("ffmpeg", "ffprobe"):
-            full_cmd = [full_cmd[0], "-protocol_whitelist", "file"] + full_cmd[1:]
+            # Container has a tight memory cap; uncapped ffmpeg spawns one
+            # worker per host CPU and allocates a frame buffer for each.
+            threads = ["-threads", "1"] if full_cmd[0] == "ffmpeg" else []
+            full_cmd = [full_cmd[0], "-protocol_whitelist", "file"] + threads + full_cmd[1:]
 
         logger.debug("ffmpeg cmd: %s", " ".join(full_cmd))
 
