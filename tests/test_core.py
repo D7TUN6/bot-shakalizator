@@ -214,6 +214,19 @@ class UiTests(unittest.TestCase):
 
 
 class SstvTests(unittest.TestCase):
+    def test_sstv_limits_chunk_height(self):
+        from unittest.mock import patch
+        import numpy as np
+        from src.media import sstv
+
+        source = np.zeros((97, 64, 3), dtype=np.float32)
+        original = sstv._apply_sstv_chunk
+        with patch.object(sstv, "_apply_sstv_chunk", wraps=original) as transform:
+            result = sstv.apply_sstv_array(source, seed=3)
+        self.assertEqual(result.shape, source.shape)
+        self.assertEqual(transform.call_count, 4)
+        self.assertTrue(all(call.args[0].shape[0] <= sstv.SSTV_CHUNK_ROWS for call in transform.call_args_list))
+
     def test_sstv_transform_and_arthouse_variant(self):
         try:
             import numpy as np

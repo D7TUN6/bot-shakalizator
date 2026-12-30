@@ -25,6 +25,7 @@ VIDEO_MAX_SIDE = 640
 MAX_VIDEO_FRAMES = 240
 VIDEO_WORK_BUDGET = 250_000_000
 PHOTO_BAND_MIN_ROWS = 32
+SSTV_CHUNK_ROWS = 32
 
 
 def _box_filter(values, radius):
@@ -124,7 +125,7 @@ def _from_ycbcr(luma, cb, cr):
     return np.clip(np.stack([red, green, blue], axis=-1), 0.0, 1.0)
 
 
-def apply_sstv_array(rgb, arthouse=False, seed=0):
+def _apply_sstv_chunk(rgb, arthouse=False, seed=0):
     rng = np.random.default_rng(seed)
     luma, cb, cr = _to_ycbcr(rgb)
 
@@ -164,6 +165,14 @@ def apply_sstv_array(rgb, arthouse=False, seed=0):
 
     luma = _scanlines(luma, rng)
     return _from_ycbcr(luma, cb, cr)
+
+
+def apply_sstv_array(rgb, arthouse=False, seed=0):
+    result = np.empty(rgb.shape, dtype=np.float32)
+    for index, start in enumerate(range(0, rgb.shape[0], SSTV_CHUNK_ROWS)):
+        stop = min(start + SSTV_CHUNK_ROWS, rgb.shape[0])
+        result[start:stop] = _apply_sstv_chunk(rgb[start:stop], arthouse, seed + index)
+    return result
 
 
 def apply_sstv_image(img, arthouse=False, seed=0, max_side=PHOTO_MAX_SIDE):
