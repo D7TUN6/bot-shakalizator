@@ -30,4 +30,5 @@ jobs:
           pip install pip-audit
           pip-audit -r requirements.txt
       - name: Tests
+        if: ${{ !cancelled() }}
         run: python -m pytest tests -q
