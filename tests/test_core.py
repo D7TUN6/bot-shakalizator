@@ -246,6 +246,20 @@ class SstvTests(unittest.TestCase):
         self.assertGreater(float(np.abs(normal - arthouse).mean()), 0.01)
 
 
+class PresetAudioFormatTests(unittest.TestCase):
+    def test_preset_extension_matches_encoder(self):
+        from src.handlers.process import _preset_audio_extension
+
+        voice = MediaConfig("/tmp/input.ogg", "voice", "/tmp", "input.ogg")
+        audio = MediaConfig("/tmp/input.mp3", "audio", "/tmp", "input.mp3")
+        self.assertEqual(_preset_audio_extension(voice, "ultra"), "ogg")
+        self.assertEqual(_preset_audio_extension(audio, "ultra"), "mp3")
+        audio.aac_flanger = True
+        self.assertEqual(_preset_audio_extension(audio, "ultra"), "ogg")
+        self.assertEqual(_preset_audio_extension(voice, "dumbphone"), "aac")
+        self.assertEqual(_preset_audio_extension(voice, "lobit"), "mp3")
+
+
 class LevelTests(unittest.TestCase):
     def test_more_mode_level_has_no_upper_cap(self):
         import asyncio

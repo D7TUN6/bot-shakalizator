@@ -239,6 +239,14 @@ def _log_active_job(user_id, active):
     )
 
 
+def _preset_audio_extension(data, preset_name):
+    if preset_name == "dumbphone":
+        return "aac"
+    if preset_name == "ultra" and (data.media_type == "voice" or getattr(data, "aac_flanger", False)):
+        return "ogg"
+    return "mp3"
+
+
 async def handle_process(state, user_id, msg, prepare=None):
     fsm_entry = state.fsm.get(user_id)
     if fsm_entry is None or fsm_entry.state != FsmState.CONFIG or fsm_entry.data is None:
@@ -603,7 +611,7 @@ async def handle_preset(state, user_id, msg, preset_name):
         elif data.media_type in ("video", "video_note"):
             kind = ("video", video_ext)
         elif data.media_type in ("audio", "voice"):
-            kind = ("audio", "aac" if preset_name == "dumbphone" else "mp3")
+            kind = ("audio", _preset_audio_extension(data, preset_name))
         else:
             raise RuntimeError("unsupported media type")
 
